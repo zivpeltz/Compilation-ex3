@@ -1,6 +1,5 @@
-   
 import java.io.*;
-import java.io.PrintWriter;
+
 import java_cup.runtime.Symbol;
 import ast.*;
 
@@ -8,10 +7,10 @@ public class Main
 {
 	static public void main(String argv[])
 	{
-		Lexer l;
+		Lexer l = null;
 		Parser p;
 		Symbol s;
-		AstDecList ast;
+		AstDec ast;
 		FileReader fileReader;
 		PrintWriter fileWriter;
 		String inputFileName = argv[0];
@@ -42,32 +41,49 @@ public class Main
 			/***********************************/
 			/* [5] 3 ... 2 ... 1 ... Parse !!! */
 			/***********************************/
-			ast = (AstDecList) p.parse().value;
+			ast = (AstDec) p.parse().value;
 			
 			/*************************/
 			/* [6] Print the AST ... */
 			/*************************/
 			ast.printMe();
-
-			/**************************/
-			/* [7] Semant the AST ... */
-			/**************************/
-			ast.semantMe();
 			
 			/*************************/
-			/* [8] Close output file */
+			/* [7] Close output file */
 			/*************************/
+			fileWriter.print("OK");
 			fileWriter.close();
-
+			
 			/*************************************/
-			/* [9] Finalize AST GRAPHIZ DOT file */
+			/* [8] Finalize AST GRAPHIZ DOT file */
 			/*************************************/
 			AstGraphviz.getInstance().finalizeFile();
     	}
 			     
-		catch (Exception e)
+		catch (Throwable e)
 		{
-			e.printStackTrace();
+			try
+			{
+				fileWriter = new PrintWriter(outputFileName);
+				String msg = e.getMessage();
+				if (msg != null && msg.equals("LEXICAL_ERROR"))
+				{
+					fileWriter.print("ERROR");
+				}
+				else if (msg != null && msg.startsWith("SYNTAX_ERROR:"))
+				{
+					fileWriter.print("ERROR(" + msg.substring("SYNTAX_ERROR:".length()) + ")");
+				}
+				else
+				{
+					fileWriter.print("ERROR(" + (l != null ? l.getLine() : 0) + ")");
+				}
+				fileWriter.close();
+			}
+			catch (Exception ex)
+			{
+				ex.printStackTrace();
+			}
 		}
 	}
 }
