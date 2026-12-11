@@ -1,5 +1,7 @@
 package ast;
 
+import types.*;
+
 public class AstStmtList extends AstNode
 {
 	/****************/
@@ -61,4 +63,14 @@ public class AstStmtList extends AstNode
 		if (tail != null) AstGraphviz.getInstance().logEdge(serialNumber,tail.serialNumber);
 	}
 	
+
+
+	public Type semantMe()
+	{
+		for (AstStmtList it = this; it != null; it = it.tail)
+		{
+			it.head.semantMe();
+		}
+		return null;
+	}
 }

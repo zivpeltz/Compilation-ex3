@@ -5,87 +5,60 @@ import ast.*;
 
 public class Main
 {
+	static final boolean DEBUG = false;
+
 	static public void main(String argv[])
 	{
 		Lexer l = null;
-		Parser p;
-		Symbol s;
-		AstDec ast;
-		FileReader fileReader;
-		PrintWriter fileWriter;
 		String inputFileName = argv[0];
 		String outputFileName = argv[1];
-		
+		String result;
+
 		try
 		{
-			/********************************/
-			/* [1] Initialize a file reader */
-			/********************************/
-			fileReader = new FileReader(inputFileName);
+			l = new Lexer(new FileReader(inputFileName));
+			Parser p = new Parser(l);
+			AstDecList ast = (AstDecList) p.parse().value;
 
-			/********************************/
-			/* [2] Initialize a file writer */
-			/********************************/
-			fileWriter = new PrintWriter(outputFileName);
-			
-			/******************************/
-			/* [3] Initialize a new lexer */
-			/******************************/
-			l = new Lexer(fileReader);
-			
-			/*******************************/
-			/* [4] Initialize a new parser */
-			/*******************************/
-			p = new Parser(l);
+			if (DEBUG)
+			{
+				ast.printMe();
+				AstGraphviz.getInstance().finalizeFile();
+			}
 
-			/***********************************/
-			/* [5] 3 ... 2 ... 1 ... Parse !!! */
-			/***********************************/
-			ast = (AstDec) p.parse().value;
-			
-			/*************************/
-			/* [6] Print the AST ... */
-			/*************************/
-			ast.printMe();
-			
-			/*************************/
-			/* [7] Close output file */
-			/*************************/
-			fileWriter.print("OK");
-			fileWriter.close();
-			
-			/*************************************/
-			/* [8] Finalize AST GRAPHIZ DOT file */
-			/*************************************/
-			AstGraphviz.getInstance().finalizeFile();
-    	}
-			     
+			ast.semantMe();
+
+			result = "OK";
+		}
+		catch (SemanticException e)
+		{
+			result = "ERROR(" + e.line + ")";
+		}
 		catch (Throwable e)
 		{
-			try
+			String msg = e.getMessage();
+			if (msg != null && msg.equals("LEXICAL_ERROR"))
 			{
-				fileWriter = new PrintWriter(outputFileName);
-				String msg = e.getMessage();
-				if (msg != null && msg.equals("LEXICAL_ERROR"))
-				{
-					fileWriter.print("ERROR");
-				}
-				else if (msg != null && msg.startsWith("SYNTAX_ERROR:"))
-				{
-					fileWriter.print("ERROR(" + msg.substring("SYNTAX_ERROR:".length()) + ")");
-				}
-				else
-				{
-					fileWriter.print("ERROR(" + (l != null ? l.getLine() : 0) + ")");
-				}
-				fileWriter.close();
+				result = "ERROR";
 			}
-			catch (Exception ex)
+			else if (msg != null && msg.startsWith("SYNTAX_ERROR:"))
 			{
-				ex.printStackTrace();
+				result = "ERROR(" + msg.substring("SYNTAX_ERROR:".length()) + ")";
 			}
+			else
+			{
+				e.printStackTrace();
+				result = "ERROR(" + (l != null ? l.getLine() : 0) + ")";
+			}
+		}
+
+		try (PrintWriter fileWriter = new PrintWriter(outputFileName))
+		{
+			fileWriter.print(result);
+		}
+		catch (IOException e)
+		{
+			e.printStackTrace();
 		}
 	}
 }
-
-

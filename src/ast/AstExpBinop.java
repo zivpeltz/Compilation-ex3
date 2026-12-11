@@ -1,5 +1,7 @@
 package ast;
 
+import types.*;
+
 public class AstExpBinop extends AstExp
 {
 	int op;
@@ -75,5 +77,28 @@ public class AstExpBinop extends AstExp
 		/****************************************/
 		if (left  != null) AstGraphviz.getInstance().logEdge(serialNumber,left.serialNumber);
 		if (right != null) AstGraphviz.getInstance().logEdge(serialNumber,right.serialNumber);
+	}
+
+
+	public Type semantMe()
+	{
+		Type t1 = left.semantMe();
+		Type t2 = right.semantMe();
+		Type INT = TypeInt.getInstance();
+		Type STR = TypeString.getInstance();
+
+		if (op == 6)
+		{
+			if (!Type.canCompare(t1, t2)) throw error();
+			return this.type = INT;
+		}
+
+		if (op == 0 && t1 == STR && t2 == STR) return this.type = STR;
+
+		if (t1 != INT || t2 != INT) throw error();
+
+		if (op == 3 && right instanceof AstExpInt && ((AstExpInt) right).value == 0) throw error();
+
+		return this.type = INT;
 	}
 }

@@ -1,11 +1,17 @@
 package ast;
 
+import types.*;
+import symboltable.*;
+
 public class AstVarSimple extends AstVar
 {
 	/************************/
 	/* simple variable name */
 	/************************/
 	public String name;
+
+	public VarKind kind;
+	public int index;
 	
 	/******************/
 	/* CONSTRUCTOR(S) */
@@ -44,5 +50,15 @@ public class AstVarSimple extends AstVar
 		AstGraphviz.getInstance().logNode(
 				serialNumber,
 			String.format("SIMPLE\nVAR\n(%s)",name));
+	}
+
+
+	public Type semantMe()
+	{
+		SymbolTableEntry e = SymbolTable.getInstance().findVariableEntry(name);
+		if (e == null) throw error();
+		kind = e.kind;
+		index = e.varIndex;
+		return this.type = e.type;
 	}
 }

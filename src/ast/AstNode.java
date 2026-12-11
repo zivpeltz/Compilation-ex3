@@ -19,6 +19,11 @@ public abstract class AstNode
 		return node;
 	}
 
+	protected SemanticException error()
+	{
+		return new SemanticException(line);
+	}
+
 	/***********************************************/
 	/* The default message for an unknown AST node */
 	/***********************************************/

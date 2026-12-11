@@ -1,47 +1,22 @@
-/***********/
-/* PACKAGE */
-/***********/
 package symboltable;
 
-/*******************/
-/* PROJECT IMPORTS */
-/*******************/
 import types.*;
 
-/**********************/
-/* SYMBOL TABLE ENTRY */
-/**********************/
 public class SymbolTableEntry
 {
-	/*********/
-	/* index */
-	/*********/
 	int index;
-	
-	/********/
-	/* name */
-	/********/
 	public String name;
-
-	/******************/
-	/* TYPE value ... */
-	/******************/
 	public Type type;
 
-	/*********************************************/
-	/* prevtop and next symbol table entries ... */
-	/*********************************************/
+	public boolean isTypeName;
+	public int scopeDepth;
+	public VarKind kind;
+	public int varIndex;
+
 	public SymbolTableEntry prevtop;
 	public SymbolTableEntry next;
-
-	/****************************************************/
-	/* The prevtopIndex is just for debug purposes ... */
-	/****************************************************/
 	public int prevtopIndex;
-	
-	/******************/
-	/* CONSTRUCTOR(S) */
-	/******************/
+
 	public SymbolTableEntry(
 		String name,
 		Type type,
@@ -56,5 +31,12 @@ public class SymbolTableEntry
 		this.next = next;
 		this.prevtop = prevtop;
 		this.prevtopIndex = prevtopIndex;
+	}
+
+	public SymbolTableEntry(String name, Type type)
+	{
+		this.name = name;
+		this.type = type;
+		this.kind = VarKind.FIELD;
 	}
 }

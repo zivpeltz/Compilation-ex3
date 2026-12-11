@@ -1,5 +1,7 @@
 package ast;
 
+import types.*;
+
 public class AstVarField extends AstVar
 {
 	public AstVar var;
@@ -54,5 +56,16 @@ public class AstVarField extends AstVar
 		/* PRINT Edges to AST GRAPHVIZ DOT file */
 		/****************************************/
 		if (var != null) AstGraphviz.getInstance().logEdge(serialNumber,var.serialNumber);
+	}
+
+
+	public Type semantMe()
+	{
+		Type t = var.semantMe();
+		if (!t.isClass()) throw error();
+
+		Type f = ((TypeClass) t).findMember(fieldName);
+		if (f == null || f instanceof TypeFunction) throw error();
+		return this.type = f;
 	}
 }

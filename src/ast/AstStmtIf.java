@@ -1,29 +1,38 @@
 package ast;
 
+import types.*;
+import symboltable.*;
+
 public class AstStmtIf extends AstStmt
 {
 	public AstExp cond;
 	public AstStmtList body;
+	public AstStmtList elseBody;
 
-	public AstStmtIf(AstExp cond, AstStmtList body)
+	public AstStmtIf(AstExp cond, AstStmtList body, AstStmtList elseBody)
 	{
 		serialNumber = AstNodeSerialNumber.getFresh();
-		System.out.print("====================== stmt -> IF ( exp ) { stmtList }\n");
-
 		this.cond = cond;
 		this.body = body;
+		this.elseBody = elseBody;
 	}
 
-	public void printMe()
+
+	public Type semantMe()
 	{
-		System.out.print("AST NODE IF STMT\n");
+		if (cond.semantMe() != TypeInt.getInstance()) throw error();
 
-		if (cond != null) cond.printMe();
-		if (body != null) body.printMe();
+		SymbolTable st = SymbolTable.getInstance();
+		st.beginScope();
+		body.semantMe();
+		st.endScope();
 
-		AstGraphviz.getInstance().logNode(serialNumber, "IF");
-
-		if (cond != null) AstGraphviz.getInstance().logEdge(serialNumber, cond.serialNumber);
-		if (body != null) AstGraphviz.getInstance().logEdge(serialNumber, body.serialNumber);
+		if (elseBody != null)
+		{
+			st.beginScope();
+			elseBody.semantMe();
+			st.endScope();
+		}
+		return null;
 	}
 }

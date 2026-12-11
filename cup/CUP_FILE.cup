@@ -99,24 +99,25 @@ terminal String ID;
 /*****************/
 /* NON TERMINALS */
 /*****************/
-non terminal AstDec program;
-non terminal AstDec decList;
-non terminal AstDec dec;
-non terminal AstDec type;
-non terminal AstDec varDec;
-non terminal AstDec funcDec;
-non terminal AstDec paramList;
-non terminal AstDec classDec;
-non terminal AstDec cFieldList;
-non terminal AstDec cField;
-non terminal AstDec arrayTypedef;
-non terminal AstExp exp;
-non terminal AstExp newExp;
-non terminal AstExp callExp;
-non terminal AstDec expList;
-non terminal AstVar var;
-non terminal AstStmt stmt;
-non terminal AstStmtList stmtList;
+non terminal AstDecList   program;
+non terminal AstDecList   decList;
+non terminal AstDec       dec;
+non terminal AstType      type;
+non terminal AstDecVar    varDec;
+non terminal AstDecFunc   funcDec;
+non terminal AstParamList paramList;
+non terminal AstDecClass  classDec;
+non terminal AstDecList   cFieldList;
+non terminal AstDec       cField;
+non terminal AstDecArray  arrayTypedef;
+non terminal AstExp       exp;
+non terminal AstExpNew    newExp;
+non terminal AstExpCall   callExp;
+non terminal AstExpList   expList;
+non terminal AstVar       var;
+non terminal AstStmt      stmt;
+non terminal AstStmtList  stmtList;
+
 /***********************/
 /* OPERATOR PRECEDENCE */
 /***********************/
@@ -139,10 +140,10 @@ start with program;
 /********************/
 /* xleft is the (0-based) line of symbol x, so we add 1 for the node's line */
 
-program         ::= dec:d decList:l                                     {: RESULT = AstNode.at(new AstDec("PROGRAM", d, l), dleft + 1); :}
+program         ::= dec:d decList:l                                     {: RESULT = AstNode.at(new AstDecList(d, l), dleft + 1); :}
                   ;
 
-decList         ::= dec:d decList:l                                     {: RESULT = AstNode.at(new AstDec("DEC_LIST", d, l), dleft + 1); :}
+decList         ::= dec:d decList:l                                     {: RESULT = AstNode.at(new AstDecList(d, l), dleft + 1); :}
                   | /* empty */                                         {: RESULT = null; :}
                   ;
 
@@ -152,45 +153,45 @@ dec             ::= varDec:d                                            {: RESUL
                   | arrayTypedef:d                                      {: RESULT = d; :}
                   ;
 
-type            ::= TYPE_INT:t                                          {: RESULT = AstNode.at(new AstDec("TYPE(int)"),    tleft + 1); :}
-                  | TYPE_STRING:t                                       {: RESULT = AstNode.at(new AstDec("TYPE(string)"), tleft + 1); :}
-                  | TYPE_VOID:t                                         {: RESULT = AstNode.at(new AstDec("TYPE(void)"),   tleft + 1); :}
-                  | ID:name                                             {: RESULT = AstNode.at(new AstDec("TYPE(" + name + ")"), nameleft + 1); :}
+type            ::= TYPE_INT:t                                          {: RESULT = AstNode.at(new AstType("int"),    tleft + 1); :}
+                  | TYPE_STRING:t                                       {: RESULT = AstNode.at(new AstType("string"), tleft + 1); :}
+                  | TYPE_VOID:t                                         {: RESULT = AstNode.at(new AstType("void"),   tleft + 1); :}
+                  | ID:name                                             {: RESULT = AstNode.at(new AstType(name),     nameleft + 1); :}
                   ;
 
-varDec          ::= type:t ID:name SEMICOLON                            {: RESULT = AstNode.at(new AstDec("VAR_DEC(" + name + ")", t), tleft + 1); :}
-                  | type:t ID:name ASSIGN exp:e SEMICOLON               {: RESULT = AstNode.at(new AstDec("VAR_DEC(" + name + ")", t, e), tleft + 1); :}
-                  | type:t ID:name ASSIGN newExp:e SEMICOLON            {: RESULT = AstNode.at(new AstDec("VAR_DEC(" + name + ")", t, e), tleft + 1); :}
+varDec          ::= type:t ID:name SEMICOLON                            {: RESULT = AstNode.at(new AstDecVar(t, name, null), tleft + 1); :}
+                  | type:t ID:name ASSIGN exp:e SEMICOLON               {: RESULT = AstNode.at(new AstDecVar(t, name, e),    tleft + 1); :}
+                  | type:t ID:name ASSIGN newExp:e SEMICOLON            {: RESULT = AstNode.at(new AstDecVar(t, name, e),    tleft + 1); :}
                   ;
 
 funcDec         ::= type:t ID:name LPAREN RPAREN LBRACE stmtList:b RBRACE
-                                                                        {: RESULT = AstNode.at(new AstDec("FUNC_DEC(" + name + ")", t, b), tleft + 1); :}
+                                                                        {: RESULT = AstNode.at(new AstDecFunc(t, name, null, b), tleft + 1); :}
                   | type:t ID:name LPAREN paramList:p RPAREN LBRACE stmtList:b RBRACE
-                                                                        {: RESULT = AstNode.at(new AstDec("FUNC_DEC(" + name + ")", t, p, b), tleft + 1); :}
+                                                                        {: RESULT = AstNode.at(new AstDecFunc(t, name, p, b),    tleft + 1); :}
                   ;
 
-paramList       ::= type:t ID:name                                      {: RESULT = AstNode.at(new AstDec("PARAM(" + name + ")", t), tleft + 1); :}
-                  | type:t ID:name COMMA paramList:l                    {: RESULT = AstNode.at(new AstDec("PARAM(" + name + ")", t, l), tleft + 1); :}
+paramList       ::= type:t ID:name                                      {: RESULT = AstNode.at(new AstParamList(t, name, null), tleft + 1); :}
+                  | type:t ID:name COMMA paramList:l                    {: RESULT = AstNode.at(new AstParamList(t, name, l),    tleft + 1); :}
                   ;
 
 stmtList        ::= stmt:s stmtList:l                                   {: RESULT = AstNode.at(new AstStmtList(s, l),    sleft + 1); :}
                   | stmt:s                                              {: RESULT = AstNode.at(new AstStmtList(s, null), sleft + 1); :}
                   ;
 
-classDec        ::= CLASS:c ID:name LBRACE cFieldList:l RBRACE          {: RESULT = AstNode.at(new AstDec("CLASS(" + name + ")", l), cleft + 1); :}
+classDec        ::= CLASS:c ID:name LBRACE cFieldList:l RBRACE          {: RESULT = AstNode.at(new AstDecClass(name, null, l), cleft + 1); :}
                   | CLASS:c ID:name EXTENDS ID:parent LBRACE cFieldList:l RBRACE
-                                                                        {: RESULT = AstNode.at(new AstDec("CLASS(" + name + " extends " + parent + ")", l), cleft + 1); :}
+                                                                        {: RESULT = AstNode.at(new AstDecClass(name, parent, l), cleft + 1); :}
                   ;
 
-cFieldList      ::= cField:f cFieldList:l                               {: RESULT = AstNode.at(new AstDec("CFIELD_LIST", f, l), fleft + 1); :}
-                  | cField:f                                            {: RESULT = f; :}
+cFieldList      ::= cField:f cFieldList:l                               {: RESULT = AstNode.at(new AstDecList(f, l),    fleft + 1); :}
+                  | cField:f                                            {: RESULT = AstNode.at(new AstDecList(f, null), fleft + 1); :}
                   ;
 
 cField          ::= varDec:d                                            {: RESULT = d; :}
                   | funcDec:d                                           {: RESULT = d; :}
                   ;
 
-arrayTypedef    ::= ARRAY:a ID:name EQ type:t LBRACK RBRACK SEMICOLON   {: RESULT = AstNode.at(new AstDec("ARRAY(" + name + ")", t), aleft + 1); :}
+arrayTypedef    ::= ARRAY:a ID:name EQ type:t LBRACK RBRACK SEMICOLON   {: RESULT = AstNode.at(new AstDecArray(name, t), aleft + 1); :}
                   ;
 
 exp             ::= INT:i                                               {: RESULT = AstNode.at(new AstExpInt(i),  ileft + 1); :}
@@ -207,22 +208,22 @@ exp             ::= INT:i                                               {: RESUL
                   | exp:e1 AND exp:e2                                   {: RESULT = AstNode.at(new AstExpBinop(e1, e2, 7), e1left + 1); :}
                   | exp:e1 OR exp:e2                                    {: RESULT = AstNode.at(new AstExpBinop(e1, e2, 8), e1left + 1); :}
                   | callExp:c                                           {: RESULT = c;                          :}
-                  | NIL:n                                               {: RESULT = AstNode.at(new AstExpSimple("NIL"), nleft + 1); :}
-                  | STRING:s                                            {: RESULT = AstNode.at(new AstExpSimple("STRING(" + s + ")"), sleft + 1); :}
+                  | NIL:n                                               {: RESULT = AstNode.at(new AstExpNil(),     nleft + 1); :}
+                  | STRING:s                                            {: RESULT = AstNode.at(new AstExpString(s), sleft + 1); :}
                   ;
 
-newExp          ::= NEW:n type:t                                        {: RESULT = AstNode.at(new AstExpSimple("NEW", t), nleft + 1); :}
-                  | NEW:n type:t LBRACK exp:e RBRACK                    {: RESULT = AstNode.at(new AstExpSimple("NEW_ARRAY", t, e), nleft + 1); :}
+newExp          ::= NEW:n type:t                                        {: RESULT = AstNode.at(new AstExpNew(t, null), nleft + 1); :}
+                  | NEW:n type:t LBRACK exp:e RBRACK                    {: RESULT = AstNode.at(new AstExpNew(t, e),    nleft + 1); :}
                   ;
 
-callExp         ::= ID:name LPAREN RPAREN                               {: RESULT = AstNode.at(new AstExpSimple("CALL(" + name + ")"), nameleft + 1); :}
-                  | ID:name LPAREN expList:args RPAREN                  {: RESULT = AstNode.at(new AstExpSimple("CALL(" + name + ")", args), nameleft + 1); :}
-                  | var:v DOT ID:name LPAREN RPAREN                     {: RESULT = AstNode.at(new AstExpSimple("METHOD_CALL(" + name + ")", v), vleft + 1); :}
-                  | var:v DOT ID:name LPAREN expList:args RPAREN        {: RESULT = AstNode.at(new AstExpSimple("METHOD_CALL(" + name + ")", v, args), vleft + 1); :}
+callExp         ::= ID:name LPAREN RPAREN                               {: RESULT = AstNode.at(new AstExpCall(null, name, null), nameleft + 1); :}
+                  | ID:name LPAREN expList:args RPAREN                  {: RESULT = AstNode.at(new AstExpCall(null, name, args), nameleft + 1); :}
+                  | var:v DOT ID:name LPAREN RPAREN                     {: RESULT = AstNode.at(new AstExpCall(v, name, null),    vleft + 1); :}
+                  | var:v DOT ID:name LPAREN expList:args RPAREN        {: RESULT = AstNode.at(new AstExpCall(v, name, args),    vleft + 1); :}
                   ;
 
-expList         ::= exp:e                                               {: RESULT = AstNode.at(new AstDec("EXP_LIST", e),    eleft + 1); :}
-                  | exp:e COMMA expList:l                               {: RESULT = AstNode.at(new AstDec("EXP_LIST", e, l), eleft + 1); :}
+expList         ::= exp:e                                               {: RESULT = AstNode.at(new AstExpList(e, null), eleft + 1); :}
+                  | exp:e COMMA expList:l                               {: RESULT = AstNode.at(new AstExpList(e, l),    eleft + 1); :}
                   ;
 
 var             ::= ID:name                                             {: RESULT = AstNode.at(new AstVarSimple(name),            nameleft + 1); :}
@@ -230,16 +231,16 @@ var             ::= ID:name                                             {: RESUL
                   | var:v LBRACK exp:e RBRACK                           {: RESULT = AstNode.at(new AstVarSubscript(v,e),          vleft + 1); :}
                   ;
 
-stmt            ::= varDec:d                                            {: RESULT = AstNode.at(new AstStmtSimple("STMT_VAR_DEC", d), dleft + 1); :}
+stmt            ::= varDec:d                                            {: RESULT = AstNode.at(new AstStmtDecVar(d),         dleft + 1); :}
                   | var:v ASSIGN exp:e SEMICOLON                        {: RESULT = AstNode.at(new AstStmtAssign(v,e),       vleft + 1); :}
                   | var:v ASSIGN newExp:e SEMICOLON                     {: RESULT = AstNode.at(new AstStmtAssign(v,e),       vleft + 1); :}
-                  | RETURN:r SEMICOLON                                  {: RESULT = AstNode.at(new AstStmtSimple("RETURN"),  rleft + 1); :}
-                  | RETURN:r exp:e SEMICOLON                            {: RESULT = AstNode.at(new AstStmtSimple("RETURN", e), rleft + 1); :}
+                  | RETURN:r SEMICOLON                                  {: RESULT = AstNode.at(new AstStmtReturn(null),      rleft + 1); :}
+                  | RETURN:r exp:e SEMICOLON                            {: RESULT = AstNode.at(new AstStmtReturn(e),         rleft + 1); :}
                   | IF:i LPAREN exp:cond RPAREN LBRACE stmtList:body RBRACE
-                                                                        {: RESULT = AstNode.at(new AstStmtIf(cond,body),     ileft + 1); :}
+                                                                        {: RESULT = AstNode.at(new AstStmtIf(cond,body,null), ileft + 1); :}
                   | IF:i LPAREN exp:cond RPAREN LBRACE stmtList:b1 RBRACE ELSE LBRACE stmtList:b2 RBRACE
-                                                                        {: RESULT = AstNode.at(new AstStmtSimple("IF_ELSE", cond, b1, b2), ileft + 1); :}
+                                                                        {: RESULT = AstNode.at(new AstStmtIf(cond,b1,b2),    ileft + 1); :}
                   | WHILE:w LPAREN exp:cond RPAREN LBRACE stmtList:body RBRACE
                                                                         {: RESULT = AstNode.at(new AstStmtWhile(cond,body),  wleft + 1); :}
-                  | callExp:c SEMICOLON                                 {: RESULT = AstNode.at(new AstStmtSimple("STMT_CALL", c), cleft + 1); :}
+                  | callExp:c SEMICOLON                                 {: RESULT = AstNode.at(new AstStmtCall(c),           cleft + 1); :}
                   ;

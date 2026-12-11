@@ -1,5 +1,7 @@
 package ast;
 
+import types.*;
+
 public class AstStmtAssign extends AstStmt
 {
 	/***************/
@@ -58,5 +60,14 @@ public class AstStmtAssign extends AstStmt
 		/****************************************/
 		AstGraphviz.getInstance().logEdge(serialNumber,var.serialNumber);
 		AstGraphviz.getInstance().logEdge(serialNumber,exp.serialNumber);
+	}
+
+
+	public Type semantMe()
+	{
+		Type left  = var.semantMe();
+		Type right = exp.semantMe();
+		if (!Type.canAssign(left, right)) throw error();
+		return null;
 	}
 }
